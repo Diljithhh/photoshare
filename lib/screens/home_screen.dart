@@ -223,6 +223,11 @@ class _PhotoShareAppState extends State<PhotoShareApp> {
         _statusMessage = 'Upload failed: $e';
         _uploadProgress = 0.0;
       });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Upload failed. Check your files and try again.'),
+        ),
+      );
     } finally {
       setState(() {
         _isUploading = false;

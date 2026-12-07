@@ -1,30 +1,43 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:photoshare/main.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:photoshare/app.dart';
+import 'package:photoshare/screens/session_view.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  setUp(() {
+    dotenv.testLoad(fileInput: 'API_URL=http://localhost:8000');
+  });
+
+  testWidgets('opens the photo upload screen', (tester) async {
     await tester.pumpWidget(const MyApp());
+    expect(find.text('Choose Files'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('shows the wrong-password error returned by the session API',
+      (tester) async {
+    await http.runWithClient(() async {
+      await tester.pumpWidget(
+        const MaterialApp(home: SessionView(sessionId: 'demo')),
+      );
+      await tester.enterText(find.byType(TextField).first, 'incorrect');
+      await tester.tap(find.text('View Photos'));
+      await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      expect(find.textContaining('Incorrect password'), findsOneWidget);
+    },
+        () => MockClient((request) async {
+              if (request.url.path == '/') {
+                return http.Response('{}', 200);
+              }
+              expect(request.method, 'POST');
+              expect(request.url.path, '/api/v1/session/demo/auth');
+              expect(jsonDecode(request.body), {'password': 'incorrect'});
+              return http.Response('{"detail":"Incorrect password"}', 401);
+            }));
   });
 }
