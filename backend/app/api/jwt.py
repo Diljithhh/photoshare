@@ -34,12 +34,7 @@ async def authenticate_session(
     """
     Authenticate a user for a specific session using a password
     """
-    # Add debug logging for the incoming request
     logger.info(f"Authentication attempt for session_id: {session_id}")
-    if auth_data:
-        logger.info(f"Request contains auth_data with password: {auth_data.password}")
-    else:
-        logger.info("Request does not contain auth_data")
 
     if not auth_data:
         raise HTTPException(status_code=400, detail="Password is required")
@@ -61,11 +56,8 @@ async def authenticate_session(
         session = response["Item"]
         logger.info(f"Found session: {session_id}")
 
-        # Log the stored hashed_password value
-        if "hashed_password" in session:
-            logger.info(f"Stored password from DynamoDB: {session['hashed_password']}")
-        else:
-            logger.error(f"No hashed_password found in session data: {session}")
+        if "hashed_password" not in session:
+            logger.error("Missing password hash for session %s", session_id)
             return JSONResponse(
                 status_code=500,
                 content={"detail": "Session data is missing password"}

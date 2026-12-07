@@ -1,49 +1,49 @@
 # 📸 PhotoShare
 
-A modern, cross-platform photo sharing application built with Flutter and FastAPI. Share photos securely with password-protected sessions and real-time collaboration features.
+Upload a batch of photos and share one gallery link with a generated password.
+Recipients unlock the gallery and submit their photo selections.
 
-![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
-![AWS](https://img.shields.io/badge/Amazon_AWS-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+[Run the local demo](#run-the-local-demo) with Flutter Web and FastAPI.
+The cloud implementation uses S3 for photos, DynamoDB for session data, and
+session-scoped tokens for gallery and selection requests.
 
-## ✨ Features
+## Run the local demo
 
-### 🎯 Core Features
-- **Cross-Platform**: Works on iOS, Android, Web, macOS, Windows, and Linux
-- **Secure Photo Sharing**: Password-protected photo viewing sessions
-- **Real-time Collaboration**: Multiple users can view and select photos simultaneously
-- **Cloud Storage**: AWS S3 integration for reliable photo storage
-- **Responsive Design**: Beautiful UI that adapts to different screen sizes
+Try the Flutter Web flow with sample images and no AWS account. You'll need
+Flutter, Chrome, and Python 3.9 or later. The local API keeps data in memory
+until it restarts. Use it on your own machine with sample photos.
 
-### 🔐 Security Features
-- **JWT Authentication**: Secure session management
-- **Password Protection**: Optional password protection for photo sessions
-- **CORS Configuration**: Proper cross-origin resource sharing setup
-- **Environment-based Configuration**: Separate configs for development and production
+Clone the repository, then start the API from the project root.
 
-### 🚀 Technical Features
-- **FastAPI Backend**: High-performance async API with automatic documentation
-- **Flutter Frontend**: Modern, reactive UI with state management
-- **AWS S3 Integration**: Scalable cloud storage for photos
-- **DynamoDB**: NoSQL database for session management
-- **Auto-reload Development**: Hot reload for both frontend and backend
-
-## 🏗️ Architecture
-
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Flutter App   │    │   FastAPI       │    │   AWS Services  │
-│   (Frontend)    │◄──►│   (Backend)     │◄──►│   (Cloud)       │
-│                 │    │                 │    │                 │
-│ • Cross-platform│    │ • REST API      │    │ • S3 Storage    │
-│ • State Mgmt    │    │ • JWT Auth      │    │ • DynamoDB      │
-│ • Photo Picker  │    │ • File Upload   │    │ • CloudFront    │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+```bash
+git clone https://github.com/Diljithhh/photoshare.git
+cd photoshare
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-demo.txt
+cd backend
+python -m uvicorn demo:app --host 127.0.0.1 --port 8000
 ```
 
-## 🚀 Quick Start
+Open a second terminal at the repository root and start Flutter Web. For an
+existing checkout, set `API_URL=http://localhost:8000` in your frontend
+`.env` instead of replacing the file.
+
+```bash
+cp -n .env.example .env
+flutter pub get
+flutter run -d chrome --web-hostname localhost --web-port 3000
+```
+
+1. Use **Choose Files** to add a JPG, PNG, or WebP sample image, then choose **Upload Files**.
+2. Copy the generated link and password. Open the link in a fresh tab.
+3. Submit an incorrect password, then the generated password to open the gallery.
+4. Select a photo and choose **Save Selections**.
+
+The demo implements the direct upload flow. For S3, DynamoDB, and presigned
+uploads, use the cloud setup below.
+
+## Cloud setup
 
 ### Prerequisites
 
@@ -55,7 +55,7 @@ A modern, cross-platform photo sharing application built with Flutter and FastAP
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/photoshare.git
+git clone https://github.com/Diljithhh/photoshare.git
 cd photoshare
 ```
 
@@ -99,7 +99,7 @@ nano .env
 
 **Required Environment Variables:**
 ```env
-API_BASE_URL=http://localhost:8000
+API_URL=http://localhost:8000
 ENVIRONMENT=development
 ```
 
@@ -282,24 +282,16 @@ docker-compose up --build
 
 ## 🧪 Testing
 
-### Backend Tests
+After installing the demo dependencies, run these from the repository root.
 
 ```bash
-cd backend
-pytest tests/ -v
-```
-
-### Frontend Tests
-
-```bash
+(cd backend && python -m unittest discover -s tests -v)
 flutter test
 ```
 
-### Integration Tests
-
-```bash
-flutter drive --target=test_driver/app.dart
-```
+The API tests cover upload, session creation, a rejected password, gallery
+access, saving a selection, and rejected files. See [TESTING.md](TESTING.md)
+for cloud testing instructions.
 
 ## 📊 API Endpoints
 

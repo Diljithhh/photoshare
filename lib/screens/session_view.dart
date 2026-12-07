@@ -219,9 +219,7 @@ For local testing, check:
         }
       }
 
-      // Log the password being sent for debugging
       final password = _passwordController.text;
-      dev.log('Password being sent: $password');
 
       final response = await http
           .post(
@@ -238,12 +236,6 @@ For local testing, check:
       );
 
       dev.log('Auth response status: ${response.statusCode}');
-      dev.log('Auth response headers: ${response.headers}');
-
-      // Print first part of response body to debug
-      final previewLength = min(500, response.body.length);
-      dev.log(
-          'Auth response preview: ${response.body.substring(0, previewLength)}');
 
       if (response.statusCode == 200) {
         try {
@@ -255,7 +247,7 @@ For local testing, check:
         } catch (jsonError) {
           setState(() {
             _errorMessage =
-                'JSON parse error: $jsonError\nResponse: ${response.body.substring(0, min(100, response.body.length))}...';
+                'The server returned an invalid authentication response.';
           });
         }
       } else {
@@ -314,8 +306,6 @@ For local testing, check:
 
       dev.log('FETCH PHOTOS DEBUG:');
       dev.log('Photos endpoint: $endpoint');
-      dev.log(
-          'Using access token: ${_accessToken!.substring(0, min(10, _accessToken!.length))}...');
 
       final response = await http.get(
         Uri.parse(endpoint),
@@ -410,7 +400,7 @@ For local testing, check:
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-          'selected_urls': _selectedPhotos.toList(),
+          'photos': _selectedPhotos.toList(),
         }),
       )
           .timeout(

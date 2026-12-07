@@ -41,7 +41,7 @@ class ApiService {
         'Authorization': 'Bearer $accessToken',
         'Content-Type': 'application/json',
       },
-      body: jsonEncode({'selected_urls': selectedPhotos}),
+      body: jsonEncode({'photos': selectedPhotos}),
     );
 
     if (response.statusCode != 200) {

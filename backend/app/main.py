@@ -147,7 +147,6 @@ app.include_router(jwt_router, tags=["jwt"])
 async def log_requests(request: Request, call_next):
     logger.info(f"Request path: {request.url.path}")
     logger.info(f"Request method: {request.method}")
-    logger.info(f"Request headers: {request.headers}")
     logger.info(f"Query params: {request.query_params}")
 
     try:
